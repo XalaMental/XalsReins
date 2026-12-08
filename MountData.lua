@@ -319,6 +319,22 @@ function MountData:GetExtra(mountID)
     return cached
 end
 
+-- The model to draw for a mount's 3D view, or nil. Mounts that come in several
+-- looks have no single one, so the first of them is used - the same fallback
+-- Blizzard's own mount journal uses.
+function MountData:GetDisplayID(entry)
+    if not entry or not entry.mountID then return nil end
+    local extra = self:GetExtra(entry.mountID)
+    local id = extra and extra.displayID
+    if id and id ~= 0 then return id end
+
+    local all = C_MountJournal.GetMountAllCreatureDisplayInfoByID
+        and C_MountJournal.GetMountAllCreatureDisplayInfoByID(entry.mountID)
+    id = all and all[1] and all[1].creatureDisplayID
+    if id and id ~= 0 then return id end
+    return nil
+end
+
 -- Case-insensitive substring match on the mount name.
 function MountData:Search(text, limit)
     local roster = self:Ensure()
