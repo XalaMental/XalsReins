@@ -27,17 +27,12 @@ local Brand = addonTable.BrandStyle
 -- ── Update this block every release to match CHANGELOG.md ──────
 -- (no "version" field here on purpose - see note above)
 W.WHATS_NEW = {
-    date = "November 15, 2026",
-    intro = "A mount tracker that shows what you can actually go and get, and how to get it.",
+    date = "December 8, 2026",
+    intro = "See a mount before you spend a week chasing it.",
     sections = {
         { heading = "New", items = {
-            "Six color skins - pick one in settings and every window changes right away.",
-            "A real settings window, with options for the zone alert icon: show or hide it, make it bigger or smaller, and put it back where it started.",
-            "A new icon to match the rest of the Xal's addons.",
-        } },
-        { heading = "Changed", items = {
-            "Indigo slate is the new default look. Crimson is still there as a choice.",
-            "The selected tab is a brighter color.",
+            "A 3D preview of every mount: open one to see it turning in its details window.",
+            "Drag it to turn it yourself and look it over from every side.",
         } },
     },
 }
@@ -45,17 +40,12 @@ W.WHATS_NEW = {
 -- WoW Forever has its own release notes - the Retail ones above talk about
 -- expansions and features that don't exist there.
 W.WHATS_NEW_FOREVER = {
-    date = "November 15, 2026",
-    intro = "Reins on WoW Forever now knows where every mount comes from.",
+    date = "December 8, 2026",
+    intro = "See a mount before you spend your gold or your week on it.",
     sections = {
         { heading = "New", items = {
-            "Each mount says how you get it: Vendor, Drop, Quest, Reputation, Profession or PvP, and PvP mounts have their own section.",
-            "Six color skins and a real settings window, with options for the zone alert icon.",
-            "A new icon to match the rest of the Xal's addons.",
-        } },
-        { heading = "Fixed", items = {
-            "The zone alert, the Zone tab and the Raids and Dungeons tabs were empty on Forever. They now work.",
-            "Racial mounts no longer ask for Exalted reputation they don't need.",
+            "A 3D preview of every mount: open one to see it turning in its details window.",
+            "Drag it to turn it yourself and look it over from every side.",
         } },
     },
 }
