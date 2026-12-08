@@ -21,6 +21,13 @@ local MountData = addonTable.MountData
 -- frame is ever actually shown.
 local WIN_W = 430
 local INITIAL_H = 900
+-- The 3D view's height, and how small it may get when a long step chain would
+-- otherwise push the window off the screen.
+local MODEL_H, MODEL_MIN_H = 170, 100
+local TURN_SPEED = 0.5    -- radians a second while turning on its own
+local DRAG_SPEED = 0.01   -- radians for each pixel dragged
+local START_FACING = 0.4  -- a three-quarter view to start with
+local CAM_DISTANCE = 1.35 -- above 1 pulls the camera back so feet and head both fit the box
 
 local frame
 
@@ -57,7 +64,82 @@ local function ResizeToContent()
     if not f or not f.closeButton then return end
     local top, bottom = f:GetTop(), f.closeButton:GetBottom()
     if top and bottom then
-        f:SetHeight((top - bottom) + Brand.SAFE_MARGIN)
+        local h = (top - bottom) + Brand.SAFE_MARGIN
+        local card = f.modelCard
+        if card and card:IsShown() then
+            -- Shrink the 3D view first when everything else leaves no room for
+            -- it on screen, and give the space back when there is room again.
+            local rest = h - card:GetHeight()
+            local room = UIParent:GetHeight() - 20 - rest
+            local want = math.max(MODEL_MIN_H, math.min(MODEL_H, room))
+            if math.abs(want - card:GetHeight()) > 0.5 then
+                card:SetHeight(want)
+                h = rest + want
+            end
+        end
+        f:SetHeight(h)
+    end
+end
+
+-- ── 3D view ──────────────────────────────────────────────────────
+-- Turns slowly on its own; hold the mouse on it and drag to turn it yourself.
+-- The facing is set every frame because loading a model resets it.
+local function TurnModel(model, elapsed)
+    if model.dragX then
+        local x = GetCursorPosition()
+        model.facing = model.facing + (x - model.dragX) * DRAG_SPEED
+        model.dragX = x
+    else
+        model.facing = model.facing + elapsed * TURN_SPEED
+    end
+    model:SetFacing(model.facing)
+end
+
+local function BuildModelCard(f)
+    local card = CreateFrame("Frame", nil, f)
+    card:SetHeight(MODEL_H)
+    Brand.ApplyCardBackground(card)
+    Brand.DrawBorder(card, 0)
+
+    local model = CreateFrame("PlayerModel", nil, card)
+    model:SetPoint("TOPLEFT", card, "TOPLEFT", 3, -3)
+    model:SetPoint("BOTTOMRIGHT", card, "BOTTOMRIGHT", -3, 3)
+    model.facing = START_FACING
+    model:EnableMouse(true)
+    model:SetScript("OnMouseDown", function(self) self.dragX = GetCursorPosition() end)
+    model:SetScript("OnMouseUp", function(self) self.dragX = nil end)
+    model:SetScript("OnHide", function(self) self.dragX = nil end)
+    model:SetScript("OnUpdate", TurnModel)
+    -- Loading a model resets the camera, so the distance is set again once it has.
+    model:SetScript("OnModelLoaded", function(self) self:SetCamDistanceScale(CAM_DISTANCE) end)
+    card.model = model
+
+    return card
+end
+
+-- Puts the mount's model in the card (or hides the card when there is no model)
+-- and hangs "How to get it" under whichever is showing.
+local function ShowModel(f, entry)
+    local card, heading = f.modelCard, f.headingText
+    local id = MountData:GetDisplayID(entry)
+
+    heading:ClearAllPoints()
+    if not id then
+        card:Hide()
+        card.model.displayID = nil
+        heading:SetPoint("TOPLEFT", f.divider, "BOTTOMLEFT", 4, -10)
+        return
+    end
+
+    card:Show()
+    heading:SetPoint("TOPLEFT", card, "BOTTOMLEFT", 0, -10)
+    -- Only reload on a different mount, so a refresh doesn't restart the turn.
+    if card.model.displayID ~= id then
+        card.model.displayID = id
+        card.model.facing = START_FACING
+        card.model:ClearModel()
+        card.model:SetDisplayInfo(id)
+        card.model:SetCamDistanceScale(CAM_DISTANCE)
     end
 end
 
@@ -189,6 +271,12 @@ local function BuildFrame()
     local divider = Brand.DrawHeaderDivider(f, Brand.SAFE_MARGIN, 72, WIN_W - (Brand.SAFE_MARGIN * 2))
     divider:ClearAllPoints()
     PixelUtil.SetPoint(divider, "TOPLEFT", category, "BOTTOMLEFT", -(4 + 44 + 12), -10)
+    f.divider = divider
+
+    local modelCard = BuildModelCard(f)
+    modelCard:SetPoint("TOPLEFT", divider, "BOTTOMLEFT", 4, -10)
+    modelCard:SetPoint("RIGHT", f, "RIGHT", -Brand.SAFE_MARGIN - 4, 0)
+    f.modelCard = modelCard
 
     local heading = Brand.FS(f, "How to get it", Brand.TITLE_FONT_PATH, 15, nil,
         Brand.HEADER_COLOR[1], Brand.HEADER_COLOR[2], Brand.HEADER_COLOR[3])
@@ -326,6 +414,8 @@ function Detail:Show(entry)
             (rarity < 0.1 and "<0.1" or string.format("%.1f", rarity)) .. "% of players)|r"
     end
     f.categoryText:SetText(category)
+
+    ShowModel(f, entry)
 
     local sourceLine = extra and extra.source
     if sourceLine and sourceLine ~= "" then
