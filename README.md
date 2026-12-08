@@ -19,6 +19,8 @@ more than just showing up.
   Dungeons.
 - **Mount details as cards** — one for where the mount comes from and one for
   each step. Quest steps say where to start.
+- **3D preview** — open a mount to see it turning, and drag it to turn it
+  yourself.
 - **Steps that check themselves off** — quests, reputation, currency, level and
   gold, checked live against your character.
 - **Set Waypoint** on vendor mounts — a pin on your map, or an arrow in TomTom
