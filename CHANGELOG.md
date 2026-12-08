@@ -1,5 +1,21 @@
 # Xal's Reins - Changelog
 
+## 1.7.0 - December 8, 2026
+
+---
+
+I wanted you to be able to see a mount before you spend a week chasing it. So now when you open one, there it is in 3D, turning slowly in the window, and you can grab it and spin it yourself to look it over from every side. It works on Retail and on WoW Forever, and if a mount has a long list of steps, the preview just makes itself a bit smaller so everything still fits on your screen.
+
+Thanks for being part of the Xal family.
+
+### 🆕 New
+
+- **A 3D preview of every mount** - open a mount to see it turning in its details window, and drag it to turn it yourself.
+
+### ⚙️ Under the hood
+
+- Ready for the 12.2.0 test patch.
+
 ## 1.6.0 - November 15, 2026
 
 ---
